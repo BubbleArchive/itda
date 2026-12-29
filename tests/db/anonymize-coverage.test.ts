@@ -11,9 +11,11 @@ const SECRET = "비밀표시문구";
 
 /** 졸업생과 연결된 표를 어떻게 하는지. 새 표를 만들면 여기에 더하고 anonymize_graduate_extensions도 함께 본다. */
 const TABLES: Record<string, "지움" | "글만 지움" | "선택지·숫자만 있음"> = {
+  activity_records: "지움",
   appeals: "글만 지움",
   application_resumes: "지움",
   applications: "선택지·숫자만 있음",
+  bubble_settings: "지움",
   checkin_drafts: "지움",
   checkins: "글만 지움",
   cheer_messages: "지움",
@@ -113,6 +115,14 @@ beforeAll(async () => {
   );
   await t.sql(
     `insert into public.essays (graduate_id, company, question, answer) values ($1, $2, '지원 동기', $2)`,
+    [me, SECRET],
+  );
+  await t.sql(
+    `insert into public.activity_records (graduate_id, id, kind, title, memo, body_text) values ($1, 'r1', 'contest', $2, $2, $2)`,
+    [me, SECRET],
+  );
+  await t.sql(
+    `insert into public.bubble_settings (graduate_id, data) values ($1, jsonb_build_object('categories', jsonb_build_array($2::text)))`,
     [me, SECRET],
   );
   for (const status of ["pending", "replied"])

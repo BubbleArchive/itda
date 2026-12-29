@@ -21,6 +21,7 @@ import extPartners from "./ko/ext-partners.json";
 import extMentoring from "./ko/ext-mentoring.json";
 import extAi from "./ko/ext-ai.json";
 import extIntegrations from "./ko/ext-integrations.json";
+import extBubble from "./ko/ext-bubble.json";
 import extI18nReport from "./ko/ext-i18n-report.json";
 
 type Obj = Record<string, unknown>;
@@ -54,6 +55,7 @@ const parts = [
   extMentoring,
   extAi,
   extIntegrations,
+  extBubble,
   extI18nReport,
 ] as Obj[];
 
@@ -74,6 +76,7 @@ export type KoMessages = typeof base &
   typeof extMentoring &
   typeof extAi &
   typeof extIntegrations &
+  typeof extBubble &
   typeof extI18nReport;
 
 const ko = parts.reduce(

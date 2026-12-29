@@ -32,12 +32,15 @@ import { findPii, type PseudonymizeOptions } from "./pseudonymize";
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_TIMEOUT_MS = 20_000;
 
-/** ai_calls.purpose 값. X6 서류·모의면접(documents.ts), X13 확장 네 가지(ext-call.ts) */
+/** ai_calls.purpose 값. X6 서류·모의면접(documents.ts), X13 확장 네 가지(ext-call.ts), 버블 아카이브 세 가지(bubble.ts) */
 export type AiPurpose =
   | "note_summary"
   | "recommendation_reason"
   | "document_check"
   | "mock_interview_feedback"
+  | "record_classify"
+  | "record_match"
+  | "essay_draft"
   | "counsel_briefing"
   | "program_tagging"
   | "interview_questions"

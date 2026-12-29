@@ -68,3 +68,13 @@ export function resolveTimeoutMs(
   const n = Number(env.AI_TIMEOUT_MS?.trim() || Number.NaN);
   return Number.isInteger(n) && n >= 1_000 && n <= 600_000 ? n : fallback;
 }
+
+/** 이 용도의 AI를 부를 수 있게 설정되어 있는가 (단추를 보일지 정할 때) */
+export function isAiAvailable(
+  purpose: AiPurpose,
+  env: Env = process.env,
+): boolean {
+  const provider = resolveProvider(env);
+  if (provider === "claude") return !!env.ANTHROPIC_API_KEY?.trim();
+  return provider === "local" && localConfigFromEnv(purpose, env) !== null;
+}

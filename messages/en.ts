@@ -22,6 +22,7 @@ import extPartners from "./en/ext-partners.json";
 import extMentoring from "./en/ext-mentoring.json";
 import extAi from "./en/ext-ai.json";
 import extIntegrations from "./en/ext-integrations.json";
+import extBubble from "./en/ext-bubble.json";
 import extI18nReport from "./en/ext-i18n-report.json";
 
 type Obj = Record<string, unknown>;
@@ -53,6 +54,7 @@ const parts = [
   extMentoring,
   extAi,
   extIntegrations,
+  extBubble,
   extI18nReport,
 ] as Obj[];
 
