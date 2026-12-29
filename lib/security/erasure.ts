@@ -1,5 +1,5 @@
 /**
- * 탈퇴·파기 뒤 DB 밖에 남는 것 정리: 로그인 계정(Supabase Auth)과 올린 파일(proofs 버킷 <uid>/).
+ * 탈퇴·파기 뒤 DB 밖에 남는 것 정리: 로그인 계정(Supabase Auth)과 올린 파일(proofs·bubble 버킷 <uid>/).
  *
  * - 파기 RPC가 할 일을 erasure_cleanups에 남긴다 (20261219004000). 계정은 바로, 파일은 보관 기간
  *   (settings retention.file_months, 3~6개월)이 끝난 뒤 지운다.
@@ -7,6 +7,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { JobDb } from "@/lib/jobs/db";
+import { BUBBLE_BUCKET } from "@/lib/bubble/files";
 import { PROOF_BUCKET } from "@/lib/support/files";
 
 export interface FolderEntry {
@@ -14,10 +15,16 @@ export interface FolderEntry {
   isFolder: boolean;
 }
 
-export interface ErasureBackend {
+export interface FileStore {
   /** 폴더 안 항목. 읽지 못하면 예외를 던진다 (빈 폴더와 구분해야 파일이 남지 않는다) */
   listFolder: (prefix: string) => Promise<FolderEntry[]>;
   removeFiles: (paths: string[]) => Promise<{ error: string | null }>;
+}
+
+/** listFolder·removeFiles는 proofs 버킷 */
+export interface ErasureBackend extends FileStore {
+  /** 함께 비울 다른 버킷 (버블 아카이브 첨부) */
+  otherStores?: FileStore[];
   /** 로그인 계정 soft delete. 이미 지운 계정이면 성공으로 본다 */
   deleteAuthUser: (userId: string) => Promise<{ error: string | null }>;
 }
@@ -25,9 +32,8 @@ export interface ErasureBackend {
 const PAGE = 100;
 const MAX_DEPTH = 5;
 
-/** service role 클라이언트로 만든다. 서버에서만 부른다. */
-export function createErasureBackend(service: SupabaseClient): ErasureBackend {
-  const bucket = service.storage.from(PROOF_BUCKET);
+function createFileStore(service: SupabaseClient, name: string): FileStore {
+  const bucket = service.storage.from(name);
   return {
     async listFolder(prefix) {
       const entries: FolderEntry[] = [];
@@ -51,6 +57,14 @@ export function createErasureBackend(service: SupabaseClient): ErasureBackend {
       const { error } = await bucket.remove(paths);
       return { error: error ? error.message : null };
     },
+  };
+}
+
+/** service role 클라이언트로 만든다. 서버에서만 부른다. */
+export function createErasureBackend(service: SupabaseClient): ErasureBackend {
+  return {
+    ...createFileStore(service, PROOF_BUCKET),
+    otherStores: [createFileStore(service, BUBBLE_BUCKET)],
     async deleteAuthUser(userId) {
       const { error } = await service.auth.admin.deleteUser(userId, true);
       if (error && error.status !== 404) return { error: error.message };
@@ -61,7 +75,7 @@ export function createErasureBackend(service: SupabaseClient): ErasureBackend {
 
 /** 본인 폴더(<uid>/) 아래 파일을 전부 지우고 지운 개수를 돌려준다. 실패하면 예외를 던진다. */
 export async function deleteUserFiles(
-  backend: Pick<ErasureBackend, "listFolder" | "removeFiles">,
+  backend: FileStore,
   userId: string,
 ): Promise<number> {
   const files: string[] = [];
@@ -145,7 +159,8 @@ export async function finishErasures(
     }
     if (row.files_due) {
       try {
-        out.filesDeleted += await deleteUserFiles(backend, row.user_id);
+        for (const store of [backend, ...(backend.otherStores ?? [])])
+          out.filesDeleted += await deleteUserFiles(store, row.user_id);
         filesDone = true;
       } catch (e) {
         errors.push(e instanceof Error ? e.message : "unknown");

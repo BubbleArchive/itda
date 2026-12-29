@@ -85,6 +85,19 @@ beforeAll(async () => {
 afterAll(() => t.close());
 
 describe("올린 파일 보관과 정리", () => {
+  it("버블 아카이브 첨부(다른 버킷)도 함께 지운다", async () => {
+    const id = await purged();
+    const other = storage([id]);
+    const s = storage([id], { otherStores: [other.backend] });
+    daysLater = 190;
+    expect(await finishErasures(db, s.backend)).toMatchObject({
+      filesDeleted: 4,
+      failed: 0,
+    });
+    expect(s.files.size + other.files.size).toBe(0);
+    daysLater = 0;
+  });
+
   it("계정은 바로 지우고, 파일은 보관 기간이 끝나기 전에는 건드리지 않는다", async () => {
     const id = await purged();
     const s = storage([id]);

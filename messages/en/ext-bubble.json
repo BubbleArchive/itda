@@ -1,0 +1,19 @@
+{
+  "graduate": {
+    "bubble": {
+      "errors": {
+        "signed_out": "You were signed out. Please log in again.",
+        "forbidden": "This is for graduates only.",
+        "not_found": "We couldn't find it. It may have been deleted.",
+        "invalid_input": "Please check what you entered.",
+        "file_type": "You can upload PDF, image, text and video files.",
+        "file_limit": "Files must be 20 MB or smaller.",
+        "quota_exceeded": "Your storage is full. Please remove records you no longer need.",
+        "rate_limited": "You've used all of today's tries. Please come back tomorrow.",
+        "ai_off": "AI is not available right now.",
+        "ai_failed": "We didn't get an answer from the AI. Please try again soon.",
+        "unavailable": "The connection isn't working well. Please try again soon."
+      }
+    }
+  }
+}
